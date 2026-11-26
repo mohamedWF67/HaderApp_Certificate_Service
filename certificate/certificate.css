@@ -1,0 +1,29 @@
+/* Small additions to shared/style.css for the certificate pages. */
+.cert-code {
+  font-family: Consolas, "Cascadia Mono", ui-monospace, monospace;
+  font-size: 0.95rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 0.05rem 0.4rem;
+  border-radius: 2px;
+  overflow-wrap: anywhere;
+}
+.cert-status { color: var(--ink-soft); font-size: 0.95rem; }
+.cert-status.done { color: var(--green); font-weight: 600; }
+.side a.cert-link { font-size: 0.9rem; color: var(--cobalt); }
+.verify-form { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end; }
+.verify-form input { flex: 1; min-width: 16rem; font-family: Consolas, ui-monospace, monospace; }
+.verify-result th { width: 11rem; border-bottom: 1px solid var(--line); }
+/* Space between the certificate list and the "Get a certificate" section */
+#certificate-list { margin-bottom: 2.5rem; }
+
+/* ---------- revoke (organizer) ---------- */
+.cert-badge { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+.cert-badge.valid { background: #e6f4ea; color: #1e6b34; }
+.cert-badge.revoked { background: #fdecea; color: #a12622; }
+.cert-reason { font-size: 0.85rem; opacity: 0.8; }
+.cert-table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.95rem; }
+.cert-table th, .cert-table td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid rgba(0, 0, 0, 0.08); vertical-align: middle; }
+.cert-manage { align-items: start; }
+.revoke-form { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+.revoke-form input { min-width: 12rem; }
