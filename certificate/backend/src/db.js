@@ -2,12 +2,12 @@ import pg from 'pg';
 import { readFileSync } from 'node:fs';
 
 // TLS to Supabase (proposal 6.2: "Lambda connects to it only over TLS").
-// certs/prod-ca-2021.crt is Supabase's public root certificate (not a secret). With it the
+// ../certs/prod-ca-2021.crt is Supabase's public root certificate (not a secret). With it the
 // connection is encrypted AND the server's identity is checked, so a fake server cannot
 // pretend to be Supabase. The same file is used by the Registration and Attendance services.
 function sslOptions() {
   try {
-    const ca = readFileSync(new URL('./certs/prod-ca-2021.crt', import.meta.url), 'utf8');
+    const ca = readFileSync(new URL('../certs/prod-ca-2021.crt', import.meta.url), 'utf8');
     return { ca, rejectUnauthorized: true };
   } catch {
     console.log(JSON.stringify({ event: 'db_tls_unverified', reason: 'CA file missing from the package' }));
@@ -19,6 +19,7 @@ const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: sslOptions(),
   max: 1,
+  connectionTimeoutMillis: 3000, // give up quickly if Supabase is down (verify then uses the replica)
 });
 
 const one = async (sql, params) => (await pool.query(sql, params)).rows[0] || null;
@@ -35,6 +36,9 @@ const SELECT = `SELECT c.*, r.workshop_id, r.attendee_id
 export const findById = (id) => one(`${SELECT} WHERE c.certificate_id = $1`, [id]);
 
 export const findByCode = (code) => one(`${SELECT} WHERE c.verification_code = $1`, [code]);
+
+// Every certificate, for the DynamoDB replica (certificate-backup Lambda)
+export const listAllCertificates = async () => (await pool.query(SELECT)).rows;
 
 export const findByAttendee = (attendeeId, workshopId) =>
   one(`${SELECT} WHERE r.attendee_id = $1 AND r.workshop_id = $2`, [attendeeId, workshopId]);
